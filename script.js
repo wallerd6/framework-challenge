@@ -1,72 +1,49 @@
-
-(() => {
+document.addEventListener("DOMContentLoaded", function () {
   const searchInput = document.getElementById("faqSearch");
-  const clearButton = document.getElementById("clearSearch");
-  const items = [...document.querySelectorAll(".faq-item")];
-  const topicLinks = [...document.querySelectorAll(".topic-link")];
-  const categorySelect = document.getElementById("categorySelect");
+  const categoryButtons = document.querySelectorAll(".category-btn");
+  const faqItems = document.querySelectorAll(".faq-item");
   const noResults = document.getElementById("noResults");
-  const count = document.getElementById("questionCount");
 
-  let activeTopic = "all";
+  let activeCategory = "all";
 
-  function updateFaqs() {
-    const query = searchInput.value.trim().toLowerCase();
-    let visible = 0;
+  function filterFAQs() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    let visibleCount = 0;
 
-    items.forEach((item) => {
-      const matchesTopic =
-        activeTopic === "all" ||
-        item.dataset.category === activeTopic;
+    faqItems.forEach(function (item) {
+      const category = item.dataset.category;
+      const text = item.textContent.toLowerCase();
 
-      const matchesText =
-        item.textContent.toLowerCase().includes(query);
+      const matchesCategory =
+        activeCategory === "all" || category === activeCategory;
 
-      const show = matchesTopic && matchesText;
+      const matchesSearch = text.includes(searchTerm);
 
-      item.classList.toggle("d-none", !show);
-
-      if (show) visible++;
+      if (matchesCategory && matchesSearch) {
+        item.classList.remove("d-none");
+        visibleCount++;
+      } else {
+        item.classList.add("d-none");
+      }
     });
 
-    count.textContent =
-      `${String(visible).padStart(2, "0")} QUESTIONS`;
-
-    noResults.classList.toggle("d-none", visible !== 0);
+    noResults.classList.toggle("d-none", visibleCount !== 0);
   }
 
-  function setTopic(topic) {
-    activeTopic = topic;
+  categoryButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      categoryButtons.forEach(function (btn) {
+        btn.classList.remove("active");
+      });
 
-    topicLinks.forEach((link) => {
-      link.classList.toggle(
-        "active",
-        link.dataset.topic === topic
-      );
-    });
+      button.classList.add("active");
+      activeCategory = button.dataset.category;
 
-    if (categorySelect) {
-      categorySelect.value = topic;
-    }
-
-    updateFaqs();
-  }
-
-  searchInput.addEventListener("input", updateFaqs);
-
-  clearButton.addEventListener("click", () => {
-    searchInput.value = "";
-    setTopic("all");
-    searchInput.focus();
-  });
-
-  topicLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      setTopic(link.dataset.topic);
+      filterFAQs();
     });
   });
 
-  categorySelect?.addEventListener("change", (event) => {
-    setTopic(event.target.value);
-  });
-})();
+  searchInput.addEventListener("input", filterFAQs);
+
+  filterFAQs();
+});
